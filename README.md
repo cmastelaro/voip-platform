@@ -54,6 +54,7 @@ Kamailio sits in front of it at the edge (see roadmap).
 | [0003](docs/adr/0003-dialplan-context-composition.md) | Compose dialplan from single-purpose contexts |
 | [0004](docs/adr/0004-pjsip-realtime-over-odbc.md) | Store PJSIP configuration in PostgreSQL via ODBC realtime |
 | [0005](docs/adr/0005-control-plane-writes-asterisk-schema.md) | The control plane writes Asterisk's schema directly |
+| [0006](docs/adr/0006-stateless-jwt-authentication.md) | Stateless JWT authentication for the control plane API |
 
 ## Roadmap
 

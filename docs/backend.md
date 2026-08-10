@@ -114,3 +114,59 @@ has its dependencies supplied by Spring automatically.
 
 **`@RestController`** combines request routing with automatic JSON
 serialisation of return values.
+## Authentication
+
+All endpoints require a JWT bearer token except `POST /api/auth/login` and
+`/actuator/health`.
+
+See [ADR 0006](adr/0006-stateless-jwt-authentication.md) for the rationale.
+
+### Obtaining a token
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"<password>"}' | jq -r .accessToken)
+
+curl -s http://localhost:8080/api/extensions \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+### Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `JWT_SECRET` | *(none)* | HS256 signing key, minimum 256 bits |
+| `JWT_TTL_MINUTES` | `60` | Token lifetime |
+| `ADMIN_USER` | `admin` | Admin username |
+| `ADMIN_PASSWORD_HASH` | *(none)* | bcrypt hash of the admin password |
+
+Generate them:
+
+```bash
+openssl rand -base64 48                              # JWT_SECRET
+htpasswd -bnBC 10 "" 'your-password' | tr -d ':\n'   # ADMIN_PASSWORD_HASH
+```
+
+`ADMIN_PASSWORD_HASH` **must be single-quoted** in shell configuration. bcrypt
+hashes contain `$`, which the shell expands inside double quotes, silently
+producing a mangled value.
+
+Both credential variables have empty defaults so that a missing value fails at
+startup rather than running with a known secret.
+
+### Endpoints
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | none | Exchange credentials for a token |
+| `GET` | `/api/extensions` | required | List extensions |
+| `POST` | `/api/extensions` | required | Provision an extension |
+| `DELETE` | `/api/extensions/{id}` | required | Remove an extension |
+
+### Known limitations
+
+- Tokens cannot be revoked before expiry.
+- A single admin user, defined in configuration. Database-backed users and roles
+  are pending; the token already carries a `scope` claim for that purpose.
+- No refresh token. Sessions end at expiry.

@@ -18,6 +18,14 @@ spring:
 server:
   port: 8080
 
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl-minutes: ${JWT_TTL_MINUTES:60}
+  admin:
+    username: ${ADMIN_USER:admin}
+    password-hash: ${ADMIN_PASSWORD_HASH}
+
 logging:
   level:
     com.voipplatform: DEBUG
