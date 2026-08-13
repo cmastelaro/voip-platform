@@ -4,28 +4,35 @@ spring:
 
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:asterisk}?stringtype=unspecified
-    username: asterisk
-    password: dev_only_not_secret
+    username: ${DB_USER:asterisk}
+    password: ${DB_PASSWORD:}
 
   jpa:
     hibernate:
       ddl-auto: none
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
 
-server:
-  port: 8080
+asterisk:
+  ari:
+    base-url: http://${ARI_HOST:localhost}:${ARI_PORT:8088}/ari
+    username: ${ARI_USER:voipapi}
+    password: ${ARI_PASSWORD:}
+    application: ${ARI_APP:voip-platform}
 
 security:
   jwt:
-    secret: ${JWT_SECRET}
+    secret: ${JWT_SECRET:}
     ttl-minutes: ${JWT_TTL_MINUTES:60}
   admin:
     username: ${ADMIN_USER:admin}
-    password-hash: ${ADMIN_PASSWORD_HASH}
+    password-hash: ${ADMIN_PASSWORD_HASH:}
+
+server:
+  port: ${SERVER_PORT:8080}
 
 logging:
   level:
-    com.voipplatform: DEBUG
+    com.voipplatform: ${LOG_LEVEL:DEBUG}
