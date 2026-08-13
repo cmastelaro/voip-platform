@@ -170,3 +170,39 @@ startup rather than running with a known secret.
 - A single admin user, defined in configuration. Database-backed users and roles
   are pending; the token already carries a `scope` claim for that purpose.
 - No refresh token. Sessions end at expiry.
+
+## Call monitoring
+
+The service holds a long-lived WebSocket to Asterisk's ARI event stream,
+subscribed to all events rather than only those entering Stasis, so calls handled
+entirely by the dialplan are observed too.
+
+See [ADR 0007](adr/0007-call-state-in-memory-cdrs-persisted.md).
+
+### Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/calls/active` | Calls in progress, served from memory |
+| `GET` | `/api/calls` | Completed calls, paged, most recent first |
+
+Query parameters on `/api/calls`: `page`, `size` (capped at 100), `caller`.
+
+### Reconnection
+
+The event stream reconnects with exponential backoff from 2 to 30 seconds,
+indefinitely. Both error and clean-close terminations trigger retry — a clean
+close completes rather than errors, which `retryWhen` would otherwise ignore.
+
+Asterisk's HTTP server accepts connections before ARI finishes initialising, so a
+restart typically produces a `503` on an intermediate attempt before succeeding.
+This is expected.
+
+### Schema
+
+Control-plane-owned tables live in the `control_plane` schema, created by
+`infra/db/control-plane-schema.sql`. The `public` schema belongs to Asterisk.
+
+```bash
+docker exec -i voip-db psql -U asterisk -d asterisk < infra/db/control-plane-schema.sql
+```
